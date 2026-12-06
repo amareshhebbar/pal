@@ -1,0 +1,25 @@
+allowed_roots: ["~"]
+banned:
+  - '\brm\s+(-[a-zA-Z]*[rf][a-zA-Z]*\s+)+(/|~|\$HOME)\s*$'
+  - '\bmkfs\b'
+  - '\bdd\s+if='
+  - '\b(shutdown|reboot|poweroff|halt)\b'
+  - '\bsudo\b'
+  - ':\(\)\s*\{'
+  - '\bchmod\s+-R\s+777\s+/'
+  - '\bcurl\b.*\|\s*(ba)?sh'
+  - '\bwget\b.*\|\s*(ba)?sh'
+  - '\bgit\s+push\s+.*--force'
+  - 'ssh-keygen|authorized_keys|\.ssh/'
+  - '\bkite\b.*order|place_order'
+tier1:
+  - '^(ls|pwd|whoami|date|uptime|df|du|free|cat|head|tail|wc|grep|rg|find|stat|file|which|echo|ps|top -bn1|nvidia-smi|sensors|ip a|hostname)\b'
+  - '^git (status|log|diff|branch|show|remote -v)\b'
+  - '^(python3?|pip) --version'
+  - '^systemctl --user status\b'
+tier3:
+  - '\brm\b'
+  - '\bgit\s+(push|reset|clean|rebase)\b'
+  - '\bdnf\b'
+  - '\bkill(all)?\b'
+  - '\bmv\b'

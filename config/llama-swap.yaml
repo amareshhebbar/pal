@@ -1,0 +1,15 @@
+healthCheckTimeout: 120
+models:
+  arundhati:
+    cmd: |
+      ${HOME}/llama.cpp/build/bin/llama-server --port ${PORT} --host 127.0.0.1
+      -m ${HOME}/models/Qwen3-1.7B-Q5_K_M.gguf
+      -t 2 -c 8192 --parallel 2 -fa on -ctk q8_0 -ctv q8_0 --jinja
+    aliases: [trader, coder, default]
+    ttl: 0
+  embed:
+    cmd: |
+      ${HOME}/llama.cpp/build/bin/llama-server --port ${PORT} --host 127.0.0.1
+      -m ${HOME}/models/Qwen3-Embedding-0.6B-Q8_0.gguf
+      -t 2 -c 2048 --embedding --pooling last
+    ttl: 300

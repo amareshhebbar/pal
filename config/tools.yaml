@@ -1,0 +1,421 @@
+tools:
+  time.now:
+    desc: Current time in IST with weekday
+    args: {tz: str}
+    returns: "{iso, weekday, epoch}"
+    core: true
+  time.parse:
+    desc: Turn text like 'in 30 minutes' or '2026-12-07 09:30' into an ISO time
+    args: {text: str}
+    returns: "{iso}"
+    tags: [reminder, schedule, date]
+  time.market_hours:
+    desc: Is a market open now and its session times
+    args: {exchange: "MCX|NSE|NFO|BSE|US|CRYPTO"}
+    returns: "{exchange, open, start, end}"
+    tags: [trading, market, session]
+  math.eval:
+    desc: Safe arithmetic on a numeric expression
+    args: {expr: str}
+    returns: "{value}"
+    tags: [calculate, maths]
+  math.stats:
+    desc: Mean, std, min, max, median of a list of numbers
+    args: {values: list}
+    returns: "{n, mean, std, min, max, median}"
+    tags: [calculate, statistics]
+  math.percent_change:
+    desc: Percent change from old to new
+    args: {old: float, new: float}
+    returns: "{pct}"
+    tags: [calculate, change, percent]
+  math.position_size:
+    desc: Position size from capital, risk percent, entry and stop
+    args: {capital: float, risk_pct: float, entry: float, stop: float, lot_size: int}
+    returns: "{qty, lots, risk_amount}"
+    agents: [TR]
+    tags: [trading, risk, size]
+  text.truncate_tokens:
+    desc: Cut text to about N tokens
+    args: {text: str, max_tokens: int}
+    returns: "{text, truncated}"
+  text.regex:
+    desc: Find all regex matches in text
+    args: {pattern: str, text: str}
+    returns: "{matches}"
+    tags: [extract, find]
+  text.redact:
+    desc: Remove emails, phone numbers and ids from text
+    args: {text: str}
+    returns: "{text}"
+    tags: [privacy, pii]
+  phone.battery:
+    desc: Phone battery percent, temperature, plug state
+    returns: "{percentage, temperature, plugged, status}"
+    host: phone
+    tags: [phone, battery, charge, temperature, heat]
+  phone.thermal:
+    desc: Phone thermal zone temperatures
+    returns: "{zones: [{zone, type, c}]}"
+    host: phone
+    tags: [phone, heat, temperature, cpu]
+  phone.memory:
+    desc: Phone RAM and swap
+    returns: "{total_mb, available_mb, swap_free_mb}"
+    host: phone
+    tags: [phone, ram]
+  phone.network:
+    desc: Phone WiFi connection info
+    returns: "{wifi}"
+    host: phone
+    tags: [phone, wifi, network]
+  phone.location:
+    desc: Phone location from network
+    returns: "{latitude, longitude, accuracy}"
+    approval: first_time
+    host: phone
+    agents: [AR]
+    tags: [location, where]
+  phone.notify:
+    desc: Show an Android notification on the phone
+    args: {title: str, text: str}
+    returns: "{ok}"
+    side: WL
+    host: phone
+    agents: [AR]
+    tags: [phone, notification, alert]
+  phone.tts:
+    desc: Speak text out loud on the phone
+    args: {text: str}
+    returns: "{ok}"
+    side: WL
+    host: phone
+    agents: [AR]
+    tags: [speak, voice]
+  phone.vibrate:
+    desc: Vibrate the phone
+    args: {ms: int}
+    returns: "{ok}"
+    side: WL
+    host: phone
+    agents: [AR]
+    tags: [phone, alert]
+  phone.clipboard_set:
+    desc: Copy text to the phone clipboard
+    args: {text: str}
+    returns: "{ok}"
+    side: WL
+    host: phone
+    agents: [AR]
+    tags: [copy, clipboard]
+  guardian.status:
+    desc: Node health state, temperatures, charge, paused services
+    returns: "{state, battery_c, cpu_c, percent, plugged, paused}"
+    tags: [health, heat, state, phone, status]
+  guardian.set_mode:
+    desc: Force ride mode, dock mode or auto
+    args: {mode: "ride|dock|auto"}
+    returns: "{mode, state}"
+    side: S
+    approval: first_time
+    agents: [AR]
+    tags: [ride, dock, mode]
+  guardian.node_list:
+    desc: All AI nodes (phone, cloud, laptop) and whether they are up
+    returns: "[{name, url, up}]"
+    tags: [nodes, failover, health, laptop, cloud]
+  notify.discord:
+    desc: Send a message to the owner on Discord
+    args: {text: str}
+    returns: "{ok}"
+    side: C
+    rate: 20/m
+    core: true
+  notify.ntfy:
+    desc: Push notification to the owner through ntfy
+    args: {text: str, title: str}
+    returns: "{ok}"
+    side: C
+    rate: 20/m
+    tags: [alert, push, notify]
+  notify.critical:
+    desc: Urgent alert on every channel
+    args: {text: str}
+    returns: "{sent}"
+    side: C
+    rate: 5/m
+    tags: [urgent, alert, critical]
+  memory.add:
+    desc: Store a fact in long term memory
+    args: {text: str, source: str, tags: list}
+    returns: "{id}"
+    side: WL
+    agents: [AR]
+    tags: [remember, save, note]
+  memory.search:
+    desc: Search long term memory
+    args: {query: str, k: int}
+    returns: "[{id, text, source, ts}]"
+    tags: [remember, recall, memory, know]
+  memory.forget:
+    desc: Delete a fact from memory by id
+    args: {id: int}
+    returns: "{ok}"
+    side: WL
+    approval: first_time
+    agents: [AR]
+    tags: [forget, delete]
+  memory.vars_get:
+    desc: Read a live variable
+    args: {key: str}
+    returns: any
+    tags: [variable, state]
+  memory.vars_set:
+    desc: Write a live variable
+    args: {key: str, value: any}
+    returns: "{ok}"
+    side: WL
+    tags: [variable, state]
+  web.fetch:
+    desc: Fetch a web page as clean text
+    args: {url: str, max_chars: int}
+    returns: "{status, title, text}"
+    rate: 30/m
+    tags: [web, page, url, read, website]
+  web.fetch_json:
+    desc: Fetch a JSON API
+    args: {url: str}
+    returns: any
+    rate: 30/m
+    tags: [api, json, web]
+  web.check_url:
+    desc: Check if a link is alive
+    args: {url: str}
+    returns: "{url, status, alive}"
+    rate: 60/m
+    tags: [link, alive, open, job]
+  web.search:
+    desc: Web search, returns titles, urls, snippets
+    args: {query: str, k: int}
+    returns: "[{title, url, snippet}]"
+    rate: 20/m
+    tags: [search, web, find, google, news]
+  laptop.status:
+    desc: Laptop online state, load, battery, temps
+    returns: "{online, cpu, ram, battery, temps}"
+    host: fedora
+    agents: [AR]
+    tags: [laptop, computer, status]
+  laptop.exec:
+    desc: Run a shell command on the laptop (banned list and tiers apply)
+    args: {cmd: str, cwd: str, timeout_s: int}
+    returns: "{code, stdout, stderr}"
+    side: S
+    host: fedora
+    agents: [AR]
+    tags: [laptop, run, command, terminal, shell, git, project]
+  laptop.read_file:
+    desc: Read a text file on the laptop
+    args: {path: str, max_chars: int}
+    returns: "{path, text}"
+    host: fedora
+    agents: [AR]
+    tags: [laptop, file, read]
+  laptop.write_file:
+    desc: Write a text file on the laptop
+    args: {path: str, content: str}
+    returns: "{ok}"
+    side: WL
+    approval: first_time
+    host: fedora
+    agents: [AR]
+    tags: [laptop, file, write, save]
+  laptop.list_dir:
+    desc: List a folder on the laptop
+    args: {path: str}
+    returns: "[{name, dir, size}]"
+    host: fedora
+    agents: [AR]
+    tags: [laptop, folder, files, list]
+  laptop.screenshot:
+    desc: Screenshot of the laptop screen, saved on the laptop
+    returns: "{path, bytes}"
+    host: fedora
+    agents: [AR]
+    tags: [laptop, screen, screenshot]
+  laptop.open_url:
+    desc: Open a URL in the laptop browser
+    args: {url: str}
+    returns: "{ok}"
+    side: S
+    host: fedora
+    agents: [AR]
+    tags: [laptop, browser, open]
+  laptop.input:
+    desc: Mouse or keyboard on the laptop. action is move, click, type or key
+    args: {action: "move|click|type|key", x: int, y: int, text: str, keys: str}
+    returns: "{ok}"
+    side: S
+    approval: first_time
+    host: fedora
+    agents: [AR]
+    tags: [laptop, mouse, keyboard, type, click]
+  laptop.wake:
+    desc: Wake the laptop with Wake on LAN (same home network only)
+    returns: "{sent}"
+    side: S
+    agents: [AR]
+    tags: [laptop, wake, start, power]
+  market.quote:
+    desc: Last price of one market symbol from markets.yaml
+    args: {symbol: str}
+    returns: "{symbol, ltp, ts, source}"
+    rate: 20/s
+    tags: [trading, price, quote, market, ltp]
+  market.quotes:
+    desc: Last prices of many symbols
+    args: {symbols: list}
+    returns: "[{symbol, ltp}]"
+    rate: 10/s
+    tags: [trading, price, quote, market]
+  market.ohlc:
+    desc: OHLC bars for a symbol, tf in minutes
+    args: {symbol: str, tf: int, n: int}
+    returns: "[{ts, o, h, l, c, v}]"
+    tags: [trading, bars, candles, chart]
+  market.list:
+    desc: All configured markets and if they are open
+    returns: "[{symbol, exchange, open}]"
+    tags: [trading, markets, list]
+  market.token_status:
+    desc: Is today's Kite access token valid
+    returns: "{valid, reason}"
+    tags: [trading, kite, login, token]
+  market.stream_status:
+    desc: Live market stream health
+    returns: "{state, ticks, last_ts}"
+    tags: [trading, stream, kite]
+  ta.rsi:
+    desc: RSI for a symbol
+    args: {symbol: str, period: int, tf: int}
+    returns: "{symbol, rsi}"
+    tags: [trading, rsi, indicator]
+  ta.ema:
+    desc: EMA for a symbol
+    args: {symbol: str, period: int, tf: int}
+    returns: "{symbol, ema}"
+    tags: [trading, ema, indicator, trend]
+  ta.sma:
+    desc: SMA for a symbol
+    args: {symbol: str, period: int, tf: int}
+    returns: "{symbol, sma}"
+    tags: [trading, sma, indicator]
+  ta.atr:
+    desc: ATR for a symbol
+    args: {symbol: str, period: int, tf: int}
+    returns: "{symbol, atr}"
+    tags: [trading, atr, volatility, stop]
+  ta.vwap:
+    desc: Session VWAP for a symbol
+    args: {symbol: str}
+    returns: "{symbol, vwap}"
+    tags: [trading, vwap]
+  ta.features:
+    desc: Full feature set for a symbol (rsi, emas, atr, vwap, returns, range position)
+    args: {symbol: str, tf: int}
+    returns: "{symbol, close, rsi14, ema9, ema21, ema_cross, atr14, atr_pct, vwap, ret_5, ret_20, range_pos}"
+    tags: [trading, features, signal, analysis]
+  trade.propose_order:
+    desc: Propose an order. Paper mode fills on paper. Live mode only sends to the gateway for owner approval
+    args: {symbol: str, side: "BUY|SELL", qty: int, reason: str, price: float, sl: float, target: float}
+    returns: "{proposal_id, status, mode, price}"
+    side: WL
+    agents: [TR]
+    rate: 10/m
+    tags: [trading, buy, sell, order, propose]
+  trade.proposals:
+    desc: Recent order proposals
+    args: {status: str, n: int}
+    returns: "[{id, symbol, side, qty, price, status}]"
+    tags: [trading, orders, proposals]
+  trade.journal_add:
+    desc: Write a reason or note into the trade journal
+    args: {text: str, ref: str}
+    returns: "{ok}"
+    side: WL
+    agents: [TR]
+    tags: [trading, journal, reason]
+  trade.signal_log:
+    desc: Recent model signals with reasons
+    args: {symbol: str, n: int}
+    returns: "[{ts, symbol, action, confidence, reason, price}]"
+    tags: [trading, signals, history]
+  trade.kill_switch_status:
+    desc: Is trading halted
+    returns: "{on}"
+    tags: [trading, halt, kill]
+  trade.kill_switch_on:
+    desc: Halt all trading proposals now
+    args: {reason: str}
+    returns: "{on}"
+    side: S
+    tags: [trading, halt, stop, kill]
+  trade.paper_pnl:
+    desc: Paper trading profit and loss
+    returns: "{total, by_symbol, trades}"
+    tags: [trading, pnl, profit, paper]
+  trade.place_order:
+    desc: Real order placement. Only the gateway does this
+    args: {symbol: str, side: str, qty: int}
+    returns: "{order_id}"
+    side: M
+    approval: blocked
+    agents: []
+  lf.search:
+    desc: Start a layerFourth deep research job
+    args: {goal: str, max_pages: int, schema: dict}
+    returns: "{id, status}"
+    tags: [research, scrape, deep, browse]
+  lf.job_status:
+    desc: Status and result of a layerFourth job
+    args: {id: str}
+    returns: "{id, status, result}"
+    tags: [research, job]
+  lf.ask:
+    desc: Ask layerFourth core memory
+    args: {question: str}
+    returns: "{answer, sources}"
+    tags: [research, knowledge]
+  meta.tools_search:
+    desc: Find more tools by describing what you need
+    args: {need: str, k: int}
+    returns: "[{name, desc, args}]"
+    core: true
+  meta.ask_owner:
+    desc: Ask the owner a question on Discord (answer comes later)
+    args: {question: str}
+    returns: "{sent}"
+    side: C
+    rate: 10/m
+    tags: [ask, question, owner]
+  meta.log:
+    desc: Write a note to the agent log
+    args: {text: str}
+    returns: "{ok}"
+    side: WL
+    tags: [log, note]
+  llm.summarize:
+    desc: Summarize long text with a word cap
+    args: {text: str, max_words: int}
+    returns: "{summary}"
+    tags: [summary, summarize, short]
+  llm.classify:
+    desc: Pick one label for a text
+    args: {text: str, labels: list}
+    returns: "{label}"
+    tags: [classify, label, sort]
+  llm.ask:
+    desc: Ask the model a sub question
+    args: {question: str, max_tokens: int}
+    returns: "{answer}"
+    tags: [think, answer, explain]

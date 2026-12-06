@@ -1,0 +1,5 @@
+markets:
+  - {symbol: CRUDEOIL, exchange: MCX, kite_symbol: "MCX:CRUDEOIL26JANFUT", instrument_token: 0, lot: 100}
+  - {symbol: GOLDM, exchange: MCX, kite_symbol: "MCX:GOLDM26JANFUT", instrument_token: 0, lot: 10}
+  - {symbol: SILVERM, exchange: MCX, kite_symbol: "MCX:SILVERM26FEBFUT", instrument_token: 0, lot: 5}
+  - {symbol: NIFTY, exchange: NSE, kite_symbol: "NSE:NIFTY 50", instrument_token: 256265, lot: 75}

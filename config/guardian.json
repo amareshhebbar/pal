@@ -1,0 +1,29 @@
+{
+  "interval_s": 5,
+  "listen": "127.0.0.1:7700",
+  "state_file": "data/guardian_state.json",
+  "service_dir": "/data/data/com.termux/files/usr/var/service",
+  "fake_sensor_file": "",
+  "warm_c": 39, "warm_exit_c": 37,
+  "hot_c": 42, "hot_exit_c": 39,
+  "critical_c": 46, "critical_exit_c": 40, "critical_hold_s": 180,
+  "ride_charge_hold_s": 120,
+  "low_batt_pct": 35,
+  "overcharge_pct": 85, "overcharge_exit_pct": 80,
+  "ride_hot_c": 44,
+  "alert_cooldown_s": 600,
+  "services": {
+    "llamaswap": 2, "router": 0, "kitestream": 1, "trader": 1,
+    "lf_worker": 3, "bg_worker": 4
+  },
+  "max_priority": {
+    "NORMAL": 4, "WARM": 2, "HOT": 2, "CRITICAL": 0, "RIDE": 0, "LOW_BATT": 0, "OVERCHARGE": 4
+  },
+  "ride_keep": ["kitestream"],
+  "low_batt_keep": [],
+  "discord_webhook_env": "DISCORD_WEBHOOK",
+  "ntfy_topic_env": "NTFY_TOPIC",
+  "ntfy_server": "https://ntfy.sh",
+  "heartbeat_urls_env": "HEARTBEAT_URLS",
+  "heartbeat_every_s": 60
+}
