@@ -1,0 +1,9 @@
+#!/data/data/com.termux/files/usr/bin/sh
+exec 2>&1
+PN_HOME="${PN_HOME:-$HOME/Arundhati/phone_node}"
+cd "$PN_HOME" || exit 1
+set -a
+[ -f config/secrets.env ] && . config/secrets.env
+set +a
+export PN_DATA="${PN_DATA:-$PN_HOME/data}"
+exec python -m pnode.cli router

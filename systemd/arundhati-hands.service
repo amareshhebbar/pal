@@ -1,0 +1,16 @@
+[Unit]
+Description=Arundhati laptop hands agent
+After=network-online.target tailscaled.service
+
+[Service]
+WorkingDirectory=__PN_HOME__
+EnvironmentFile=__PN_HOME__/config/secrets.env
+Environment=PN_DATA=__PN_HOME__/data
+Environment=HANDS_HOST=0.0.0.0
+Environment=HANDS_PORT=7800
+ExecStart=/usr/bin/python3 -m pnode.cli hands
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
