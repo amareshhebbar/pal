@@ -1,0 +1,6 @@
+targets:
+  - {name: cloud, url: "http://127.0.0.1:8080", local: false}
+  - {name: phone, url: "http://phone:8080", local: false}
+  - {name: fedora, url: "http://fedora:8080", local: false}
+health_every_s: 10
+request_timeout_s: 180

@@ -1,0 +1,14 @@
+[Unit]
+Description=pnode router on cloud node
+After=llama.service
+
+[Service]
+User=__USER__
+WorkingDirectory=__PN_HOME__
+EnvironmentFile=__PN_HOME__/config/secrets.env
+Environment=PN_DATA=__PN_HOME__/data
+ExecStart=__PN_HOME__/.venv/bin/python -m pnode.cli router
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
