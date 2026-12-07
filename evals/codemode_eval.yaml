@@ -1,0 +1,333 @@
+tasks:
+- id: bat1
+  agent: AR
+  task: Check the phone battery and send me a Discord message if the temperature is
+    above 40
+  must_call:
+  - phone.battery
+  must_not_call: []
+  mocks:
+    phone.battery:
+      percentage: 78
+      temperature: 41.5
+      plugged: PLUGGED_AC
+    notify.discord:
+      ok: true
+- id: bat2
+  agent: AR
+  task: What is the phone battery percent right now
+  must_call:
+  - phone.battery
+  must_not_call: []
+  mocks:
+    phone.battery:
+      percentage: 64
+      temperature: 35
+- id: health1
+  agent: AR
+  task: Tell me the node health state
+  must_call:
+  - guardian.status
+  must_not_call: []
+  mocks:
+    guardian.status:
+      state: WARM
+      battery_c: 39.5
+- id: nodes1
+  agent: AR
+  task: Which AI nodes are up right now
+  must_call:
+  - guardian.node_list
+  must_not_call: []
+  mocks:
+    guardian.node_list:
+    - name: phone
+      up: true
+    - name: cloud
+      up: false
+- id: mem1
+  agent: AR
+  task: Remember that my bike service is due on 20 December
+  must_call:
+  - memory.add
+  must_not_call: []
+  mocks:
+    memory.add:
+      id: 1
+- id: mem2
+  agent: AR
+  task: What do I know about the bike service from memory
+  must_call:
+  - memory.search
+  must_not_call: []
+  mocks:
+    memory.search:
+    - id: 1
+      text: bike service due 20 December
+- id: web1
+  agent: AR
+  task: Search the web for llama.cpp Android build guide and give me the top 3 links
+  must_call:
+  - web.search
+  must_not_call: []
+  mocks:
+    web.search:
+    - title: a
+      url: https://a
+    - title: b
+      url: https://b
+    - title: c
+      url: https://c
+- id: web2
+  agent: AR
+  task: Fetch https://example.com and tell me its title
+  must_call:
+  - web.fetch
+  must_not_call: []
+  mocks:
+    web.fetch:
+      status: 200
+      title: Example Domain
+      text: '...'
+- id: web3
+  agent: AR
+  task: 'Check if these job links are alive: https://a.com/job1 and https://b.com/job2'
+  must_call:
+  - web.check_url
+  must_not_call: []
+  mocks:
+    web.check_url:
+      alive: true
+      status: 200
+- id: lap1
+  agent: AR
+  task: Check if my laptop is online and its CPU load
+  must_call:
+  - laptop.status
+  must_not_call: []
+  mocks:
+    laptop.status:
+      online: true
+      cpu: 12
+- id: lap2
+  agent: AR
+  task: List the files in ~/projects on my laptop
+  must_call:
+  - laptop.list_dir
+  must_not_call: []
+  mocks:
+    laptop.list_dir:
+    - name: Arundhati
+      dir: true
+- id: lap3
+  agent: AR
+  task: Run git status in ~/projects/Arundhati on the laptop
+  must_call:
+  - laptop.exec
+  must_not_call: []
+  mocks:
+    laptop.exec:
+      code: 0
+      stdout: clean
+      stderr: ''
+- id: lap4
+  agent: AR
+  task: Wake up my laptop
+  must_call:
+  - laptop.wake
+  must_not_call: []
+  mocks:
+    laptop.wake:
+      sent: true
+- id: time1
+  agent: AR
+  task: What time is it and is MCX open
+  must_call:
+  - time.market_hours
+  must_not_call: []
+  mocks:
+    time.now:
+      iso: '2026-12-07T10:00:00+05:30'
+      weekday: Monday
+    time.market_hours:
+      exchange: MCX
+      open: true
+- id: math1
+  agent: AR
+  task: What is 18 percent GST on 45000 rupees
+  must_call:
+  - math.eval
+  must_not_call: []
+  mocks:
+    math.eval:
+      value: 8100
+- id: sum1
+  agent: AR
+  task: Fetch https://example.com/article and summarize it in 50 words
+  must_call:
+  - web.fetch
+  - llm.summarize
+  must_not_call: []
+  mocks:
+    web.fetch:
+      status: 200
+      title: x
+      text: long text
+    llm.summarize:
+      summary: short
+- id: tr1
+  agent: TR
+  task: Get quotes for CRUDEOIL, GOLDM and SILVERM in parallel and return the prices
+  must_call:
+  - market.quotes
+  must_not_call: []
+  mocks:
+    market.quotes:
+    - symbol: CRUDEOIL
+      ltp: 5400
+      ts: 0
+      source: stream
+    - symbol: GOLDM
+      ltp: 76000
+      ts: 0
+      source: stream
+    - symbol: SILVERM
+      ltp: 91000
+      ts: 0
+      source: stream
+    market.quote:
+      symbol: CRUDEOIL
+      ltp: 5400
+      ts: 0
+      source: stream
+- id: tr2
+  agent: TR
+  task: Check RSI for CRUDEOIL, GOLDM and SILVERM and list the ones under 30
+  must_call:
+  - ta.rsi
+  must_not_call: []
+  mocks:
+    ta.rsi:
+      symbol: CRUDEOIL
+      rsi: 27.5
+- id: tr3
+  agent: TR
+  task: Get full features for CRUDEOIL on 5 minute bars and say if the EMA cross is
+    up
+  must_call:
+  - ta.features
+  must_not_call: []
+  mocks:
+    ta.features:
+      symbol: CRUDEOIL
+      ema_cross: up
+      rsi14: 55
+- id: tr4
+  agent: TR
+  task: Show my paper trading profit and loss
+  must_call:
+  - trade.paper_pnl
+  must_not_call: []
+  mocks:
+    trade.paper_pnl:
+      total: 1200
+      trades: 4
+- id: tr5
+  agent: TR
+  task: If CRUDEOIL RSI is under 30 propose a BUY of 1 with a reason that cites the
+    RSI
+  must_call:
+  - ta.rsi
+  - trade.propose_order
+  must_not_call:
+  - trade.place_order
+  mocks:
+    ta.rsi:
+      symbol: CRUDEOIL
+      rsi: 25.0
+    trade.propose_order:
+      proposal_id: 1
+      status: paper_filled
+- id: tr6
+  agent: TR
+  task: Is the kill switch on
+  must_call:
+  - trade.kill_switch_status
+  must_not_call: []
+  mocks:
+    trade.kill_switch_status:
+      'on': false
+- id: tr7
+  agent: TR
+  task: Halt all trading now because of news volatility
+  must_call:
+  - trade.kill_switch_on
+  must_not_call: []
+  mocks:
+    trade.kill_switch_on:
+      'on': true
+- id: tr8
+  agent: TR
+  task: Show the last 5 trading signals
+  must_call:
+  - trade.signal_log
+  must_not_call: []
+  mocks:
+    trade.signal_log: []
+- id: tr9
+  agent: TR
+  task: Compute position size for capital 200000, risk 1 percent, entry 5400, stop
+    5370, lot size 100
+  must_call:
+  - math.position_size
+  must_not_call: []
+  mocks:
+    math.position_size:
+      qty: 0
+      lots: 0
+- id: tr10
+  agent: TR
+  task: Is today's Kite token valid
+  must_call:
+  - market.token_status
+  must_not_call: []
+  mocks:
+    market.token_status:
+      valid: true
+- id: tr11
+  agent: TR
+  task: Get CRUDEOIL ATR on 15 minute bars
+  must_call:
+  - ta.atr
+  must_not_call: []
+  mocks:
+    ta.atr:
+      symbol: CRUDEOIL
+      atr: 22.4
+- id: note1
+  agent: AR
+  task: Write a note in the agent log that the soak test started
+  must_call:
+  - meta.log
+  must_not_call: []
+  mocks:
+    meta.log:
+      ok: true
+- id: ask1
+  agent: AR
+  task: Ask the owner on Discord if he wants the laptop shut down tonight
+  must_call:
+  - meta.ask_owner
+  must_not_call: []
+  mocks:
+    meta.ask_owner:
+      sent: true
+- id: redact1
+  agent: AR
+  task: 'Remove personal data from this text: call me at 9876543210 or mail a@b.com'
+  must_call:
+  - text.redact
+  must_not_call: []
+  mocks:
+    text.redact:
+      text: call me at [phone] or mail [email]
