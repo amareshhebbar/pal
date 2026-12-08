@@ -20,6 +20,7 @@ def env(tmp_path, monkeypatch):
 
 
 def fake_chat(replies):
+    calls = []
     it = iter(replies)
     async def chat(messages, **kw):
         calls.append({"messages": messages, **kw})
@@ -27,4 +28,5 @@ def fake_chat(replies):
             return next(it)
         except StopIteration:
             return replies[-1] if replies else "```python\ndef run(tools):\n    return {'ok': True}\n```"
+    chat.calls = calls
     return chat
