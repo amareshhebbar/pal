@@ -1,6 +1,116 @@
-# Arundhati phone node
+   ╷ ╷ ╷ ╷ ╷
+ ┌─┴─┴─┴─┴─┴─┐
+─┤           ├─
+─┤    pal    ├─
+─┤           ├─
+ └─┬─┬─┬─┬─┬─┘
+   ╵ ╵ ╵ ╵ ╵
 
-Turns the Nothing Phone (2a) into an AI server for Arundhati and the trading AI.
+## pal
+
+AI that runs inside your phone. The model lives on your phone, thinks on your phone's own chip, and your chats never leave your device. No cloud, no account, no fees.
+
+Works offline. Your laptop can also use the phone's AI over Wi-Fi.
+
+## How it works
+
+Normal AI apps send your message to a company's server. pal doesn't. The model is downloaded to your phone and runs on the phone itself.
+
+## What it does
+
+- Chat with AI, fully on the phone
+- Run small jobs: the AI writes code, runs it in a locked sandbox (check battery, send alerts, do maths)
+- Send alerts to Discord or ntfy
+- Watch phone heat and battery, pause work if too hot
+- Optional market signals and paper trades (fake money only)
+- Serve your laptop over Wi-Fi
+
+## Parts
+
+- **llama.cpp** — runs the model on the phone
+- **llama-swap** — swaps models to save memory
+- **router** — front door, takes requests and queues them
+- **guardian** — watches heat, battery, health
+- **codemode** — AI writes code, runs it in a sandbox
+- **widgets** — home screen buttons to start/stop/check
+
+## Requirements
+
+- Android phone, 6 GB RAM minimum, 8 GB better
+- 3–5 GB free space
+- Termux from F-Droid (not Play Store)
+
+Small models (1B–3B) run fine on most phones.
+
+## Setup
+
+```bash
+pkg update -y
+pkg install -y git
+git clone https://github.com/amareshhebbar/pal.git ~/pal
+cd ~/pal
+bash scripts/install_termux.sh
+```
+
+Then:
+
+```bash
+nano config/secrets.env        # add tokens, most can stay empty
+bash scripts/fetch_models.sh   # download a model
+```
+
+Close Termux fully, open again, then:
+
+```bash
+sv up guardian
+sv up llamaswap
+sv up router
+curl http://127.0.0.1:8000/health
+```
+
+`"ok": true` means it's running.
+
+## Usage
+
+Chat:
+
+```bash
+curl http://127.0.0.1:8000/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"model": "arundhati", "messages": [{"role": "user", "content": "hello"}]}'
+```
+
+Run a job:
+
+```bash
+curl http://127.0.0.1:8000/codemode/run \
+  -H "Content-Type: application/json" \
+  -d '{"task": "check battery temperature and tell me if it is hot"}'
+```
+
+From a laptop on the same Wi-Fi: use the phone's IP and send `ROUTER_TOKEN` as a Bearer token.
+
+## Safety
+
+- AI code runs in a sandbox: no files, no internet, time and memory limits
+- Risky actions ask for approval first
+- Real stock orders are not wired, paper trades only
+- Kill switch stops everything
+- Guardian pauses work when the phone gets hot
+
+## Notes
+
+- Small models are slower than cloud AI. That's the trade for privacy.
+- Heavy use drains battery and warms the phone. Keep it plugged in.
+- First install compiles on the phone and takes time.
+
+## Tests
+
+```bash
+source .venv/bin/activate
+pip install pytest pytest-asyncio
+pytest
+```
 
 ## What is inside
 
